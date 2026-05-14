@@ -1,0 +1,445 @@
+# text-to-speech
+tts website
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Text to Speech ;l</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-panel: rgba(15, 23, 42, 0.88);
+            --panel-border: rgba(148, 163, 184, 0.18);
+            --text-primary: #f8fafc;
+            --text-muted: #cbd5e1;
+            --accent: #22c55e;
+            --accent-2: #38bdf8;
+            --accent-3: #f97316;
+            --shadow: 0 32px 80px rgba(15, 23, 42, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 35%),
+                        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.16), transparent 30%),
+                        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+            color: var(--text-primary);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin: 0;
+            letter-spacing: 0.03em;
+            text-align: center;
+        }
+
+        .container {
+            width: min(100%, 760px);
+            background: var(--bg-panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            padding: 34px;
+        }
+
+        .header {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 160px;
+            padding: 18px 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-primary);
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        textarea::placeholder {
+            color: rgba(203, 213, 225, 0.6);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        select,
+        input[type="range"] {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.98rem;
+            margin-bottom: 18px;
+        }
+
+        .control-grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .row-group {
+            display: grid;
+            gap: 10px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 14px 18px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: var(--text-primary);
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.18);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 35px rgba(34, 197, 94, 0.24);
+        }
+
+        button.secondary {
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--text-primary);
+            box-shadow: none;
+        }
+
+        button.secondary:hover {
+            background: rgba(148, 163, 184, 0.22);
+        }
+
+        .pro-tip {
+            margin-top: 24px;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px dashed rgba(148, 163, 184, 0.24);
+            border-radius: 18px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px;
+            }
+
+            button {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TEXT TO SPEECH</h1>
+            <p class="subtitle">Ubah teks menjadi suara</p>
+        </div>
+
+        <textarea id="text" rows="4" placeholder="Masukkan teks di sini untuk diucapkan."></textarea>
+
+        <div class="control-grid">
+            <div class="row-group">
+                <label for="voice">Pilih Suara:</label>
+                <select id="voice"></select>
+            </div>
+            <div class="row-group">
+                <label for="voiceFilter">Filter Suara:</label>
+                <select id="voiceFilter">
+                    <option value="all">Semua</option>
+                    <option value="ind">Indonesia</option>
+                    <option value="en">English</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                </select>
+            </div>
+            <div class="row-group">
+                <label for="soundStyle">Edit Suara:</label>
+                <select id="soundStyle">
+                    <option value="default">Default</option>
+                    <option value="energetic">Energetic</option>
+                    <option value="calm">Calm</option>
+                    <option value="dramatic">Dramatic</option>
+                    <option value="soft">Soft</option>
+                    <option value="deep">Deep</option>
+                </select>
+            </div>
+            <div class="row-group">
+                <label for="voiceEffect">Efek Suara:</label>
+                <select id="voiceEffect">
+                    <option value="none">Tanpa Efek</option>
+                    <option value="robot">Robot</option>
+                    <option value="whisper">Whisper</option>
+                    <option value="announcer">Announcer</option>
+                    <option value="radio">Radio</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-grid">
+            <div class="row-group">
+                <label for="pitch">Pitch: <span id="pitchValue">1</span></label>
+                <input type="range" id="pitch" min="0" max="2" step="0.1" value="1">
+            </div>
+            <div class="row-group">
+                <label for="rate">Kecepatan: <span id="rateValue">1</span></label>
+                <input type="range" id="rate" min="0.1" max="2" step="0.1" value="1">
+            </div>
+            <div class="row-group">
+                <label for="volume">Volume: <span id="volumeValue">1</span></label>
+                <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="speak()">Ucapkan</button>
+            <button class="secondary" onclick="pauseResume()">Pause/Resume</button>
+            <button class="secondary" onclick="stop()">Stop</button>
+            <button onclick="downloadAsMP4()">Download as MP4</button>
+            <button class="secondary" onclick="refreshVoices()">Refresh Suara</button>
+        </div>
+    </div>
+    <script>
+        let voices = [];
+        let currentUtterance = null;
+
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            const voiceSelect = document.getElementById('voice');
+            const filter = document.getElementById('voiceFilter').value;
+            voiceSelect.innerHTML = '';
+
+            let filteredVoices = voices.filter(voice => {
+                if (filter === 'ind') {
+                    return voice.lang.startsWith('id');
+                }
+                if (filter === 'en') {
+                    return voice.lang.startsWith('en');
+                }
+                if (filter === 'female') {
+                    return /female|woman|girl/i.test(voice.name + voice.voiceURI);
+                }
+                if (filter === 'male') {
+                    return /male|man|boy/i.test(voice.name + voice.voiceURI);
+                }
+                return true;
+            });
+
+            if (!filteredVoices.length) {
+                filteredVoices = voices;
+            }
+
+            filteredVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                if (voice.lang.startsWith('id')) {
+                    option.selected = true; // Default to Indonesian
+                }
+                voiceSelect.appendChild(option);
+            });
+        }
+
+        document.getElementById('voiceFilter').addEventListener('change', loadVoices);
+        speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        function speak() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            const text = document.getElementById('text').value;
+            if (!text) return;
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            const selectedVoice = voices[document.getElementById('voice').value];
+            if (selectedVoice) {
+                currentUtterance.voice = selectedVoice;
+            }
+            applyStylePresets(currentUtterance);
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        function pauseResume() {
+            if (speechSynthesis.paused) {
+                speechSynthesis.resume();
+            } else if (speechSynthesis.speaking) {
+                speechSynthesis.pause();
+            }
+        }
+
+        function stop() {
+            speechSynthesis.cancel();
+        }
+
+        function refreshVoices() {
+            loadVoices();
+        }
+
+        function applyStylePresets(utterance) {
+            const style = document.getElementById('soundStyle').value;
+            const pitchInput = document.getElementById('pitch');
+            const rateInput = document.getElementById('rate');
+            const volumeInput = document.getElementById('volume');
+            let pitch = parseFloat(pitchInput.value);
+            let rate = parseFloat(rateInput.value);
+            let volume = parseFloat(volumeInput.value);
+
+            switch (style) {
+                case 'energetic':
+                    pitch = 1.4;
+                    rate = 1.4;
+                    volume = 1;
+                    break;
+                case 'calm':
+                    pitch = 0.8;
+                    rate = 0.9;
+                    volume = 0.9;
+                    break;
+                case 'dramatic':
+                    pitch = 1.2;
+                    rate = 0.95;
+                    volume = 1;
+                    break;
+                case 'soft':
+                    pitch = 0.9;
+                    rate = 0.85;
+                    volume = 0.8;
+                    break;
+                case 'deep':
+                    pitch = 0.7;
+                    rate = 1;
+                    volume = 1;
+                    break;
+                default:
+                    break;
+            }
+
+            utterance.pitch = pitch;
+            utterance.rate = rate;
+            utterance.volume = volume;
+            pitchInput.value = pitch;
+            rateInput.value = rate;
+            volumeInput.value = volume;
+            document.getElementById('pitchValue').textContent = pitch;
+            document.getElementById('rateValue').textContent = rate;
+            document.getElementById('volumeValue').textContent = volume;
+        }
+
+        function applyEffectPresets(utterance) {
+            const effect = document.getElementById('voiceEffect').value;
+            switch (effect) {
+                case 'robot':
+                    utterance.pitch = Math.max(0.5, utterance.pitch * 0.8);
+                    utterance.rate = Math.min(2, utterance.rate * 1.1);
+                    utterance.volume = Math.min(1, utterance.volume * 0.95);
+                    break;
+                case 'whisper':
+                    utterance.pitch = Math.min(2, utterance.pitch * 1.1);
+                    utterance.rate = Math.max(0.7, utterance.rate * 0.9);
+                    utterance.volume = Math.max(0.4, utterance.volume * 0.7);
+                    break;
+                case 'announcer':
+                    utterance.pitch = Math.min(2, utterance.pitch * 1.15);
+                    utterance.rate = Math.min(2, utterance.rate * 1.1);
+                    utterance.volume = Math.min(1, utterance.volume * 1.05);
+                    break;
+                case 'radio':
+                    utterance.pitch = Math.max(0.6, utterance.pitch * 0.95);
+                    utterance.rate = Math.max(0.8, utterance.rate * 0.95);
+                    utterance.volume = Math.min(1, utterance.volume * 1.05);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        async function downloadAsMP4() {
+            const text = document.getElementById('text').value;
+            if (!text) {
+                alert('Masukkan teks terlebih dahulu.');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                const recorder = new MediaRecorder(stream, { mimeType: 'video/mp4' });
+                const chunks = [];
+                recorder.ondataavailable = e => chunks.push(e.data);
+                recorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/mp4' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'speech.mp4';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    stream.getTracks().forEach(track => track.stop());
+                };
+                recorder.start();
+                const utterance = new SpeechSynthesisUtterance(text);
+                const selectedVoice = voices[document.getElementById('voice').value];
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+                applyStylePresets(utterance);
+                applyEffectPresets(utterance);
+                utterance.onend = () => {
+                    setTimeout(() => recorder.stop(), 500);
+                };
+                speechSynthesis.speak(utterance);
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        // Update display values
+        document.getElementById('pitch').addEventListener('input', function() {
+            document.getElementById('pitchValue').textContent = this.value;
+        });
+        document.getElementById('rate').addEventListener('input', function() {
+            document.getElementById('rateValue').textContent = this.value;
+        });
+        document.getElementById('volume').addEventListener('input', function() {
+            document.getElementById('volumeValue').textContent = this.value;
+        });
+    </script>
+</body>
+</html>
